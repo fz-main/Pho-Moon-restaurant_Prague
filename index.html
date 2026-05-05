@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pho Moon Restaurant - Autentická Vietnamská Kuchyně v Praze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       GLOBAL VARIABLES & THEME
+    ═══════════════════════════════════════ */
+    :root {
+      --primary-blue: #4FC3F7;        /* Moonlit sky blue */
+      --secondary-purple: #7E57C2;    /* Deep twilight purple */
+      --accent-gold: #FFD54F;        /* Golden moon glow */
+      --text-light: #e0e0e0;         /* Light text */
+      --text-muted: #bdbdbd;         /* Muted text */
+      --dark-bg: #1a1a2e;            /* Deep space navy */
+      --dark-bg-alt: #16213e;        /* Slightly lighter navy */
+      --card-bg: rgba(22, 33, 62, 0.85); /* Semi-transparent card background */
+      --border-color: rgba(255, 213, 79, 0.3); /* Gold border accent */
+      --shadow-color-heavy: rgba(0, 0, 0, 0.5);
+      --shadow-color-light: rgba(0, 0, 0, 0.3);
+      --footer-bg: #0f1327;          /* Even darker footer */
+      --gradient-main: linear-gradient(135deg, var(--primary-blue), var(--secondary-purple));
+      --gradient-accent: linear-gradient(135deg, var(--accent-gold), var(--primary-blue));
+      --gradient-card-hover: linear-gradient(135deg, rgba(126, 87, 194, 0.1), rgba(79, 195, 247, 0.05));
+    }
+
+    /* ═══════════════════════════════════════
+       GLOBAL STYLES
+    ═══════════════════════════════════════ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--dark-bg); /* Deep space background */
+      color: var(--text-light);
+      font-family: 'Montserrat', sans-serif;
+      opacity: 0;
+      transition: opacity 1.2s cubic-bezier(0.77, 0, 0.18, 1); /* Smoother fade-in */
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    body.loaded { opacity: 1; }
+
+    /* ═══════════════════════════════════════
+       LOADER ANIMATION
+    ═══════════════════════════════════════ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, var(--dark-bg-alt) 50%, var(--dark-bg) 90%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+      transform: translateY(0);
+    }
+    #loader.hidden {
+        opacity: 0;
+        transform: translateY(-50px);
+        pointer-events: none;
+    }
+
+    .loader-logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+    .loader-logo-svg {
+      width: 100px;
+      height: 100px;
+      stroke: var(--accent-gold);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 700; /* Increased length for longer animation */
+      stroke-dashoffset: 700;
+      animation: drawLogo 2.5s forwards cubic-bezier(0.77, 0, 0.18, 1) 0.5s; /* Delayed start */
+    }
+    @keyframes drawLogo { to { stroke-dashoffset: 0; } }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px var(--accent-gold), 0 0 25px rgba(255, 213, 79, 0.4); }
+      50% { box-shadow: 0 0 18px var(--accent-gold), 0 0 40px rgba(255, 213, 79, 0.6); }
+    }
+
+    .loader-text-main {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      font-weight: 900;
+      letter-spacing: 4px; /* Wider spacing */
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: textEnter 1.2s ease-out 1.5s forwards;
+    }
+    .loader-text-sub {
+      font-size: clamp(0.9rem, 3vw, 1.2rem); /* Slightly larger */
+      letter-spacing: 2px; /* Wider spacing */
+      opacity: 0;
+      transform: translateY(20px);
+      animation: textEnter 1.2s ease-out 1.8s forwards;
+      color: var(--text-muted);
+    }
+    @keyframes textEnter { to { opacity: 1; transform: translateY(0); } }
+
+    .loader-progress {
+      width: 250px;
+      max-width: 80%;
+      height: 4px; /* Thicker progress bar */
+      background: rgba(79, 195, 247, 0.2); /* Faint blue track */
+      border-radius: 4px;
+      margin-top: 40px;
+      overflow: hidden;
+      opacity: 0;
+      transform: scaleX(0.8);
+      animation: fadeInScale 1s ease-out 2s forwards;
+    }
+    .loader-progress-bar {
+      height: 100%;
+      background: var(--gradient-accent); /* Gold to blue gradient */
+      width: 0%;
+      border-radius: 4px;
+      animation: fillProgress 3.5s ease-in-out forwards; /* Longer fill */
+    }
+    @keyframes fillProgress { to { width: 100%; } }
+    @keyframes fadeInScale { to { opacity: 1; transform: scaleX(1); } }
+
+    /* ═══════════════════════════════════════
+        BACKGROUND PARTICLES & EFFECT
+    ═══════════════════════════════════════ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.15;
+    }
+
+    /* ═══════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 28px 70px; /* Generous padding */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.6s cubic-bezier(0.77, 0, 0.18, 1); /* Smooth transition */
+      background: linear-gradient(to bottom, var(--dark-bg) 0%, rgba(26, 26, 46, 0) 100%);
+    }
+    nav.scrolled {
+      background: var(--dark-bg-alt);
+      box-shadow: 0 10px 40px var(--shadow-color-heavy); /* Deeper shadow */
+      padding: 20px 70px;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; /* Larger logo */
+      font-weight: 900;
+      background: var(--gradient-accent); /* Gold to blue */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px; /* Wider spacing */
+      text-decoration: none;
+      transition: transform 0.3s ease, text-shadow 0.3s ease;
+    }
+    .nav-logo:hover { transform: scale(1.08) translateY(-3px); text-shadow: 0 7px 20px rgba(255, 213, 79, 0.5); }
+
+    .nav-links {
+      display: flex;
+      gap: 40px; /* Wider gap */
+      list-style: none;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 0.9rem; /* Larger font */
+      letter-spacing: 1.5px;
+      font-weight: 500;
+      position: relative;
+      padding: 8px 0;
+      transition: color 0.4s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2.5px; /* Thicker underline */
+      background: var(--accent-gold);
+      transition: width 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .nav-links a:hover { color: var(--accent-gold); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .lang-switcher { display: flex; gap: 12px; } /* Increased gap */
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 7px 16px; /* More padding */
+      font-size: 0.78rem;
+      letter-spacing: 1.3px;
+      cursor: pointer;
+      border-radius: 6px; /* Slightly rounder */
+      transition: all 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .lang-btn:hover, .lang-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: var(--dark-bg);
+      box-shadow: 0 7px 25px rgba(255, 213, 79, 0.4);
+    }
+
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 6px; /* Larger gap */
+      cursor: pointer;
+      padding: 10px;
+    }
+    .burger span {
+      display: block; width: 30px; height: 4px; background: var(--accent-gold); border-radius: 3px;
+      transition: all 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .burger.open span:nth-child(1) { transform: translateY(10px) rotate(45deg); } /* Adjusted movement */
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); } /* Adjusted movement */
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 46, 0.98); /* Dark navy overlay */
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 50px; /* Increased gap */
+      padding: 40px;
+      transform: translateY(-100%);
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.18, 1);
+      overflow: hidden;
+    }
+    .mobile-menu.open { transform: translateY(0); }
+    .mobile-menu a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 10vw, 4.5rem); /* Responsive font size */
+      font-weight: 700;
+      transition: color 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: mobileLinkEnter 0.6s ease-out forwards;
+      animation-fill-mode: backwards; /* Ensure initial state is applied */
+    }
+     @keyframes mobileLinkEnter { to { opacity: 1; transform: translateY(0); } }
+    .mobile-menu a:hover { color: var(--accent-gold); transform: scale(1.05); }
+
+    /* ═══════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 0 20px;
+      z-index: 1;
+      /* Dynamic background using gradients and subtle textures */
+      background: radial-gradient(ellipse at 40% 30%, rgba(79, 195, 247, 0.1) 0%, transparent 60%),
+                  radial-gradient(ellipse at 60% 70%, rgba(126, 87, 194, 0.08) 0%, transparent 50%),
+                  url('https://images.unsplash.com/photo-1570049447449-02f1202077a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=Mnw3MTcwfDB8MXwzMDEyM3x8fHx8fHx8fHwxNjgyODQwNjI5&ixlib=rb-4.0.3&q=80&w=1080') no-repeat center center fixed; /* Using a suitable background image */
+      background-size: cover;
+    }
+     #hero::before { /* Overlay for depth */
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(26, 26, 46, 0.7) 0%, rgba(26, 26, 46, 0.95) 100%);
+      z-index: 0;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      animation: heroSlideIn 1.5s cubic-bezier(0.77, 0, 0.18, 1) 3s both; /* Delayed entry */
+    }
+    @keyframes heroSlideIn {
+      from { opacity: 0; transform: translateY(60px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-tagline {
+      display: inline-block;
+      background: rgba(79, 195, 247, 0.15); /* Faint blue background */
+      color: var(--primary-blue);
+      font-size: 0.78rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 10px 25px; /* More padding */
+      border-radius: 35px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(79, 195, 247, 0.3);
+      animation: tagPulse 3s infinite alternate;
+    }
+    @keyframes tagPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0.2); }
+      50% { box-shadow: 0 0 0 20px rgba(79, 195, 247, 0); }
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 13vw, 9rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 25px;
+      text-shadow: 0 7px 35px var(--shadow-color-heavy);
+    }
+    .hero-title-main {
+      display: block;
+      background: linear-gradient(135deg, #fff, var(--text-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-bottom: 12px;
+      opacity: 0;
+      transform: scale(1.08);
+      animation: heroTitleEnter 1.5s cubic-bezier(0.77, 0, 0.18, 1) 3.2s forwards;
+    }
+    .hero-title-sub {
+      display: block;
+      background: var(--gradient-main); /* Blue to purple */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: scale(0.95);
+      animation: heroTitleEnter 1.5s cubic-bezier(0.77, 0, 0.18, 1) 3.4s forwards;
+      background-size: 200% auto;
+      animation: shimmer 4s linear infinite alternate 3.4s;
+    }
+    @keyframes heroTitleEnter { to { opacity: 1; transform: scale(1); } }
+    @keyframes shimmer { 0% { background-position: 0%; } 100% { background-position: 100%; } }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.8vw, 1.4rem);
+      color: var(--text-muted);
+      max-width: 800px; /* Wider subtitle area */
+      margin: 35px auto 70px; /* More margin */
+      line-height: 1.7;
+      font-weight: 300;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeIn 1s ease-out 3.7s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+    .hero-cta-buttons {
+      display: inline-flex;
+      gap: 30px; /* Wider gap */
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeIn 1s ease-out 4s forwards;
+    }
+    .btn-primary, .btn-outline {
+      padding: 18px 50px; /* Larger buttons */
+      border-radius: 12px; /* More rounded */
+      font-size: 1rem; /* Larger font */
+      letter-spacing: 2.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+      box-shadow: 0 15px 40px var(--shadow-color-heavy);
+      position: relative;
+      overflow: hidden;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--gradient-main); /* Blue to purple */
+      color: var(--dark-bg);
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--gradient-accent); /* Gold to blue on hover */
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 0;
+    }
+    .btn-primary:hover {
+      transform: translateY(-9px) scale(1.04); /* More pronounced hover */
+      box-shadow: 0 30px 65px rgba(255, 213, 79, 0.5);
+      color: var(--text-light); /* Lighter text on hover */
+    }
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+      box-shadow: inset 0 0 0 0 var(--accent-gold);
+    }
+    .btn-outline:hover {
+      color: var(--dark-bg);
+      box-shadow: inset 0 -75px 0 0 var(--accent-gold); /* Fill effect */
+      transform: translateY(-9px) scale(1.04);
+    }
+    .btn-primary span, .btn-outline span { position: relative; z-index: 1; }
+
+    .hero-scroll-indicator {
+      position: absolute;
+      bottom: 60px; /* Lower position */
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px; /* More gap */
+      animation: scrollBounce 3s ease-in-out infinite; /* Slower bounce */
+      z-index: 2;
+      opacity: 0;
+      animation-delay: 4s;
+      animation-fill-mode: forwards;
+    }
+    .hero-scroll-indicator span {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    .scroll-line {
+      width: 2px; /* Thicker line */
+      height: 60px;
+      background: linear-gradient(to bottom, var(--accent-gold), transparent);
+      border-radius: 1px;
+    }
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(15px); } /* More pronounced bounce */
+    }
+
+    /* ═══════════════════════════════════════
+       SECTION COMMON STYLES
+    ═══════════════════════════════════════ */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 120px 60px; /* More padding */
+      overflow: hidden;
+    }
+    .reveal { opacity: 0; transform: translateY(50px); transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.77, 0, 0.18, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 80px; /* More bottom margin */
+    }
+    .section-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      letter-spacing: 5px; /* Wider spacing */
+      text-transform: uppercase;
+      color: var(--primary-blue);
+      margin-bottom: 20px;
+      position: relative;
+      padding: 0 30px;
+    }
+    .section-label::before, .section-label::after {
+      content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 35px; height: 1px; /* Wider lines */
+      background: linear-gradient(to right, var(--primary-blue), var(--accent-gold)); /* Gradient lines */
+      opacity: 0.8;
+    }
+    .section-label::before { right: 0; }
+    .section-label::after { left: 0; transform: translateY(-50%) scaleX(-1); }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 8vw, 4.6rem); /* Larger title */
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--text-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+    .section-line {
+      width: 70px; height: 4px; /* Thicker line */
+      background: var(--gradient-accent); /* Gold to blue */
+      margin: 25px auto 0;
+      border-radius: 4px; /* Rounded corners */
+    }
+
+    /* ═══════════════════════════════════════
+       FEATURES SECTION (Proč Měsíc / Why Moon)
+    ═══════════════════════════════════════ */
+    #features { background: var(--dark-bg-alt); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Adjust min width */
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px; /* More rounded cards */
+      padding: 50px 40px; /* More padding */
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1), box-shadow 0.5s ease, border-color 0.5s ease, background 0.5s ease;
+      cursor: default;
+      opacity: 0;
+      transform: translateY(60px) scale(0.98); /* Initial pose */
+      box-shadow: 0 25px 60px var(--shadow-color-heavy);
+    }
+    .feature-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .feature-card::before { /* Hover overlay */
+      content: ''; position: absolute; inset: 0;
+      background: var(--gradient-card-hover); /* Subtle gradient overlay */
+      opacity: 0; transition: opacity 0.5s ease; z-index: 1;
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card:hover {
+      transform: translateY(-15px) scale(1.04); /* Enhanced hover */
+      box-shadow: 0 50px 100px rgba(0,0,0,0.7), 0 0 50px rgba(255, 213, 79, 0.35); /* Stronger shadow */
+      border-color: rgba(255, 213, 79, 0.5); /* Brighter border */
+      background: linear-gradient(135deg, rgba(22, 33, 62, 0.95), rgba(16, 21, 37, 1)); /* Darker blend */
+    }
+    .feature-icon {
+      width: 75px; height: 75px; border-radius: 15px; /* Larger icons */
+      background: linear-gradient(135deg, rgba(79, 195, 247, 0.2), rgba(79, 195, 247, 0.1));
+      border: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem; /* Larger icon font */
+      margin-bottom: 30px; /* More margin */
+      transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1), box-shadow 0.5s ease;
+    }
+    .feature-card:hover .feature-icon {
+      transform: scale(1.25) rotate(-10deg); /* More dynamic rotation */
+      box-shadow: 0 20px 50px rgba(255, 213, 79, 0.6); /* Gold glow */
+    }
+    .feature-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; /* Larger heading */
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+    .feature-card p {
+      font-size: 0.95rem; /* Slightly larger text */
+      color: var(--text-muted);
+      line-height: 2; /* Increased line height */
+    }
+
+    /* ═══════════════════════════════════════
+       SERVICES SECTION
+    ═══════════════════════════════════════ */
+    #services { background: var(--dark-bg); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
+      gap: 45px; /* Increased gap */
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .service-card {
+      border-radius: 20px; /* More rounded */
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 1 / 1.15; /* Slightly taller cards */
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end; /* Content at bottom */
+      transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1), box-shadow 0.6s ease;
+      opacity: 0;
+      transform: scale(0.96) translateY(60px); /* Initial pose */
+      box-shadow: 0 25px 60px var(--shadow-color-heavy);
+    }
+    .service-card.visible { opacity: 1; transform: scale(1) translateY(0); }
+    .service-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      transition: transform 1s cubic-bezier(0.77, 0, 0.18, 1), filter 0.6s ease; /* Smoother bg transition */
+      filter: brightness(0.6) saturate(0.7) contrast(1.2); /* Darker, richer */
+    }
+    .service-card:hover .service-bg { transform: scale(1.12); filter: brightness(1) saturate(1); } /* Stronger hover zoom */
+    .service-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(26, 26, 46, 0.9) 100%); /* Adjust gradient */
+      transition: background 0.6s ease;
+      z-index: 1;
+    }
+    .service-card:hover .service-overlay { background: linear-gradient(180deg, rgba(16, 21, 37, 0.4) 0%, rgba(16, 21, 37, 0.98) 100%); } /* Subtle overlay change */
+    .service-content {
+      position: relative; z-index: 2;
+      padding: 40px;
+      width: 100%;
+      text-align: center;
+      transform: translateY(40px); /* Initial pose */
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .service-card.visible .service-content { opacity: 1; transform: translateY(0); } /* Reveal content */
+    .service-tag {
+      font-size: 0.75rem; letter-spacing: 3px;
+      color: var(--accent-gold);
+      margin-bottom: 15px;
+      display: inline-block;
+      background: rgba(255, 213, 79, 0.18); /* Gold background */
+      padding: 6px 18px;
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+    }
+    .service-content h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; /* Larger heading */
+      color: #fff;
+      margin-bottom: 15px;
+      line-height: 1.2;
+    }
+    .service-content p.service-desc {
+      font-size: 0.95rem; /* Larger text */
+      color: rgba(212,212,212,0.9); /* Brighter muted text */
+      line-height: 1.9;
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.6s ease, opacity 0.6s ease;
+      opacity: 0;
+      margin-top: 18px;
+    }
+    .service-card:hover .service-content { /* Content fades in on hover */
+       opacity: 1;
+       transform: translateY(0);
+    }
+    .service-card:hover .service-desc {
+      max-height: 200px; /* Allow description to show */
+      opacity: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       MENU / ASSORTMENT
+    ═══════════════════════════════════════ */
+    #menu { background: var(--dark-bg); }
+    .menu-tabs {
+      display: flex; justify-content: center; gap: 15px; margin-bottom: 70px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 213, 79, 0.2);
+      color: var(--text-muted);
+      padding: 14px 35px; /* Larger buttons */
+      border-radius: 40px; /* Pill shape */
+      font-size: 0.9rem;
+      letter-spacing: 2.4px;
+      transition: all 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--gradient-main); /* Blue to purple */
+      border-color: var(--primary-blue); /* Match gradient */
+      color: var(--dark-bg);
+      box-shadow: 0 12px 35px rgba(255, 213, 79, 0.5);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Wider items */
+      gap: 35px;
+      max-width: 1200px;
+      margin: 0 auto;
+      transition: opacity 0.4s ease-out;
+    }
+    .menu-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px; /* Rounded corners */
+      padding: 40px 35px; /* More padding */
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+      cursor: default;
+      box-shadow: 0 15px 40px var(--shadow-color-light); /* Lighter shadow for items */
+      opacity: 0;
+      transform: scale(0.95) translateY(40px); /* Initial pose */
+    }
+    .menu-item.visible { opacity: 1; transform: scale(1) translateY(0); }
+    .menu-item::before { /* Bottom accent line */
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 5px; /* Thicker line */
+      background: var(--gradient-accent); /* Gold to blue */
+      transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease-out;
+    }
+    .menu-item:hover {
+      transform: translateY(-12px) scale(1.03); /* Enhanced hover */
+      border-color: rgba(255, 213, 79, 0.45);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 40px rgba(255, 213, 79, 0.25); /* Stronger hover shadow */
+      background: linear-gradient(135deg, rgba(22, 33, 62, 0.98), rgba(16, 21, 37, 1)); /* Darker blend */
+    }
+    .menu-item:hover::before { transform: scaleX(1); }
+    .menu-emoji {
+      font-size: 3.5rem; /* Larger emojis */
+      display: block;
+      margin-bottom: 25px;
+      transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1), text-shadow 0.4s ease;
+    }
+    .menu-item:hover .menu-emoji { transform: scale(1.3) rotate(20deg); text-shadow: 0 0 15px rgba(255, 213, 79, 0.6); }
+    .menu-item h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; /* Larger heading */
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    .menu-item p {
+      font-size: 0.95rem; /* Larger text */
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 25px; /* More margin */
+    }
+    .menu-price {
+      font-size: 1.2rem; /* Larger price */
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 1.2px;
+    }
+
+    /* ═══════════════════════════════════════
+       INFO STRIP / OPERATING HOURS (Theme adjusted)
+    ═══════════════════════════════════════ */
+    #info-strip {
+      padding: 120px 60px;
+      background: var(--dark-bg);
+      position: relative; /* For gradient overlay */
+    }
+     #info-strip::after { /* Subtle overlay */
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(26, 26, 46, 0.7) 0%, rgba(16, 21, 37, 0.9) 100%);
+        z-index: 0; opacity: 0.9;
+     }
+    .info-strip-inner {
+      max-width: 1200px; margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px; /* Rounded */
+      padding: 70px; /* More padding */
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 50px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 -25px 70px var(--shadow-color-heavy); /* Shadow underneath */
+    }
+    .info-strip-inner::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; /* Thicker line */
+      background: linear-gradient(90deg, transparent, var(--accent-gold), var(--accent-gold), transparent);
+      opacity: 0.9;
+    }
+    .info-item { text-align: center; z-index: 1; } /* Ensure above overlay */
+    .info-item .icon {
+      font-size: 3.5rem; /* Larger icons */
+      margin-bottom: 20px;
+      display: block;
+      color: var(--primary-blue);
+      transition: transform 0.4s ease, text-shadow 0.4s ease;
+    }
+    .info-item:hover .icon { transform: scale(1.2) rotate(15deg); text-shadow: 0 0 25px rgba(79, 195, 247, 0.5); }
+    .info-item h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem; /* Larger heading */
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      letter-spacing: 0.7px;
+    }
+    .info-item p {
+      font-size: 1rem; /* Larger text */
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+
+    /* ═══════════════════════════════════════
+       MAP SECTION
+    ═══════════════════════════════════════ */
+    #location { background: var(--dark-bg-alt); padding-top: 0; } /* Reduce padding if map is prominent */
+    .map-container {
+      max-width: 1200px; margin: 0 auto;
+      border-radius: 20px; /* Rounded */
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      position: relative;
+      box-shadow: 0 -20px 60px var(--shadow-color-heavy); /* Shadow underneath */
+      transition: box-shadow 0.6s ease;
+    }
+    .map-container:hover { box-shadow: 0 -30px 80px rgba(0,0,0,0.7); } /* Stronger shadow on hover */
+    .map-container iframe {
+      width: 100%; height: 520px; /* Taller map */
+      border: none; display: block;
+      filter: hue-rotate(10deg) saturate(80%) contrast(110%) brightness(0.7); /* Themed filter */
+      transition: filter 0.8s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+    .map-container:hover iframe {
+      filter: hue-rotate(0deg) saturate(100%) contrast(100%) brightness(1); /* Clear on hover */
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer {
+      background: var(--footer-bg);
+      padding: 90px 60px 60px; /* More padding */
+      position: relative;
+      border-top: 1px solid rgba(255, 213, 79, 0.05); /* Subtle top border */
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2.8fr 1.2fr 1.8fr; /* Adjust column ratios */
+      gap: 70px; /* Larger gap */
+      margin-bottom: 70px;
+    }
+    .footer-brand .nav-logo {
+      display: block; margin-bottom: 25px; font-size: 2.7rem; /* Larger logo */
+      line-height: 1; /* Prevent extra spacing */
+    }
+    .footer-brand p {
+      font-size: 1rem; /* Larger text */
+      color: var(--text-muted);
+      line-height: 2;
+      max-width: 350px; /* Wider text block */
+    }
+    .footer-col h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; /* Larger heading */
+      color: var(--accent-gold);
+      margin-bottom: 30px; /* More margin */
+      letter-spacing: 0.7px;
+    }
+    .footer-col ul {
+      list-style: none; display: flex; flex-direction: column; gap: 18px; /* More spacing */
+    }
+    .footer-col ul li a {
+      color: var(--text-muted); text-decoration: none; font-size: 1rem;
+      transition: color 0.4s ease, transform 0.3s ease;
+    }
+    .footer-col ul li a:hover { color: var(--accent-gold); transform: translateX(5px); }
+    .footer-col ul li {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 213, 79, 0.08); /* Fainter line */
+      padding-top: 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .footer-bottom-text p {
+      font-size: 0.9rem;
+      color: rgba(212,212,212,0.5); /* Faint text */
+      letter-spacing: 1.2px;
+    }
+    .footer-bottom-text a {
+      color: rgba(212,212,212,0.55); transition: color 0.4s ease;
+    }
+    .footer-bottom-text a:hover { color: var(--accent-gold); }
+
+    .social-icons a {
+      color: var(--text-muted);
+      margin-left: 22px; /* More spacing */
+      font-size: 1.4rem; /* Larger icons */
+      transition: color 0.4s ease, transform 0.3s ease;
+    }
+    .social-icons a:hover { color: var(--accent-gold); transform: scale(1.22); }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE DESIGN
+    ═══════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      nav { padding: 25px 50px; }
+      nav.scrolled { padding: 20px 50px; }
+      .section-label::before, .section-label::after { width: 30px; }
+      .footer-top { grid-template-columns: 1fr; gap: 60px; }
+      footer { padding: 70px 50px 50px; }
+      .hero-title { font-size: clamp(2.8rem, 11vw, 8rem); }
+      .hero-subtitle { font-size: 1.2rem; }
+      .service-card { aspect-ratio: 1 / 1; } /* Back to square */
+      .info-strip-inner { padding: 55px; }
+      .features-grid, .services-grid, .menu-grid { gap: 35px; }
+    }
+
+    @media (max-width: 768px) {
+      .burger { display: flex; }
+      .nav-links { display: none; }
+      nav { padding: 20px 40px; }
+      nav.scrolled { padding: 16px 40px; }
+      section { padding: 100px 40px; }
+      .section-header { margin-bottom: 60px; }
+      .hero-title { font-size: clamp(2.5rem, 13vw, 6rem); }
+      .hero-subtitle { font-size: 1.15rem; margin-bottom: 60px;}
+      .hero-cta-buttons { flex-direction: column; gap: 20px; align-items: center; }
+      .btn-primary, .btn-outline { width: 90%; max-width: 350px; }
+      .hero-scroll-indicator { bottom: 40px; }
+      .features-grid, .services-grid, .menu-grid { grid-template-columns: 1fr; gap: 40px; }
+      .feature-card, .service-card, .menu-item { padding: 45px; }
+      .service-content h3 { font-size: 1.7rem; }
+      .map-container iframe { height: 450px; }
+      .footer-top { gap: 50px; }
+      footer { padding: 60px 40px 40px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .footer-bottom-text p { font-size: 0.85rem; }
+      .social-icons { margin-top: 25px; }
+      .lang-switcher { margin-top: 15px; }
+      .lang-btn { padding: 6px 14px; font-size: 0.75rem; }
+    }
+
+    @media (max-width: 480px) {
+        .hero-tagline { font-size: 0.75rem; padding: 9px 20px; letter-spacing: 3px;}
+        .hero-title { letter-spacing: 1px; }
+        .btn-primary, .btn-outline { font-size: 0.95rem; padding: 16px 40px;}
+        .section-label { font-size: 0.75rem; letter-spacing: 4px; padding: 0 25px;}
+        .section-title { font-size: clamp(2.3rem, 11vw, 3.8rem); }
+        .menu-item { padding: 35px 30px; }
+        .menu-emoji { font-size: 3rem; }
+        .menu-price { font-size: 1.1rem; }
+        .info-item { padding: 25px 0; }
+        .info-strip-inner { padding: 45px; }
+        .map-container iframe { height: 350px; }
+        .footer-brand .nav-logo { font-size: 2.5rem; }
+        .footer-col h4 { font-size: 1.25rem; }
+        .footer-col ul li a, .footer-col ul li { font-size: 0.95rem; }
+    }
+
+    /* ═══════════════════════════════════════
+       LANGUAGE HANDLING
+    ═══════════════════════════════════════ */
+    [data-lang] { display: none; }
+    [data-lang].active-lang { display: block; } /* Default for block elements */
+    .inline-lang { display: none; }
+    .inline-lang.active-lang { display: inline; } /* For inline elements */
+    .mobile-menu [data-lang].active-lang { display: block; animation-delay: calc(0.1s * var(--i)); } /* Apply delay per link */
+
+    /* ═══════════════════════════════════════
+       CURSOR GLOW EFFECT
+    ═══════════════════════════════════════ */
+    .cursor-glow {
+      position: fixed;
+      width: 300px; /* Larger glow */
+      height: 300px;
+      border-radius: 50%;
+      /* Blend multiple gradients and blurs for a cosmic effect */
+      background: radial-gradient(circle at center, rgba(79, 195, 247, 0.15) 0%, rgba(126, 87, 194, 0.1) 40%, rgba(255, 213, 79, 0.08) 70%, transparent 85%);
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%) scale(0.7); /* Initial scale down */
+      opacity: 0; /* Starts invisible */
+      filter: blur(55px); /* Softer blur */
+      transition: opacity 0.8s ease, transform 0.3s ease; /* Smoother position update */
+      will-change: opacity, transform;
+    }
+    .cursor-glow.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); } /* Scale up on visible */
+
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOADER
+═══════════════════════════════════════ -->
+<div id="loader">
+  <div class="loader-logo-container">
+    <!-- Stylized moon and fork/chopstick for Pho Moon -->
+    <svg class="loader-logo-svg" viewBox="0 0 100 100">
+      <!-- Moon shape -->
+      <path d="M50,25 A 25,25 0 1 0 50,75 A 25,25 0 1 0 50,25 Z" fill="none" stroke="var(--accent-gold)" />
+      <!-- Chopsticks or fork element -->
+      <line x1="35" y1="50" x2="65" y2="50" stroke="var(--primary-blue)" stroke-width="5" />
+      <line x1="50" y1="35" x2="50" y2="65" stroke="var(--secondary-purple)" stroke-width="5" />
+    </svg>
+  </div>
+  <div class="loader-text-main">PHO MOON</div>
+  <div class="loader-text-sub">VIETNAMESE RESTAURANT</div>
+  <div class="loader-progress">
+    <div class="loader-progress-bar"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MOBILE MENU
+═══════════════════════════════════════ -->
+<div class="mobile-menu" id="mobileMenu">
+  <!-- Links will be populated dynamically -->
+</div>
+
+<!-- ═══════════════════════════════════════
+     CUSTOM CURSOR
+═══════════════════════════════════════ -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">PHO MOON</a>
+  <ul class="nav-links">
+    <li><a href="#features"><span data-lang="cs" class="active-lang">Proč my</span><span data-lang="en">Why Us</span><span data-lang="de">Warum wir</span><span data-lang="ru">Почему мы</span></a></li>
+    <li><a href="#services"><span data-lang="cs" class="active-lang">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a></li>
+    <li><a href="#menu"><span data-lang="cs" class="active-lang">Menu</span><span data-lang="en">Menu</span><span data-lang="de">Menü</span><span data-lang="ru">Меню</span></a></li>
+    <li><a href="#location"><span data-lang="cs" class="active-lang">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:20px;">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+    <div class="burger" id="burger" onclick="toggleMobile()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tagline">
+      <span data-lang="cs" class="active-lang"> Authentic Vietnamese Flavors · Prague 7</span>
+      <span data-lang="en"> Authentic Vietnamese Flavors · Prague 7</span>
+      <span data-lang="de"> Authentische Vietnamesische Aromen · Prag 7</span>
+      <span data-lang="ru"> Аутентичные Вьетнамские Вкусы · Прага 7</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-main">PHO MOON</span>
+      <span class="hero-title-sub">RESTAURANT</span>
+    </h1>
+    <p class="hero-subtitle">
+      <span data-lang="cs" class="active-lang">Ponořte se do srdce Vietnamu s našimi autentickými pokrmy, připravenými z nejčerstvějších surovin s moderním nádechem.</span>
+      <span data-lang="en">Immerse yourself in the heart of Vietnam with our authentic dishes, prepared with the freshest ingredients and a modern twist.</span>
+      <span data-lang="de">Tauchen Sie ein in das Herz Vietnams mit unseren authentischen Gerichten, zubereitet mit den frischesten Zutaten und einem modernen Touch.</span>
+      <span data-lang="ru">Погрузитесь в сердце Вьетнама с нашими аутентичными блюдами, приготовленными из свежайших ингредиентов с современным подходом.</span>
+    </p>
+    <div class="hero-cta-buttons">
+      <a href="#menu" class="btn-primary"><span><span data-lang="cs" class="active-lang">Naše Menu</span><span data-lang="en">Our Menu</span><span data-lang="de">Unser Menü</span><span data-lang="ru">Наше меню</span></span></a>
+      <a href="#location" class="btn-outline"><span><span data-lang="cs" class="active-lang">Rezervovat Stůl</span><span data-lang="en">Book a Table</span><span data-lang="de">Tisch reservieren</span><span data-lang="ru">Забронировать столик</span></span></a>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FEATURES SECTION (Proč Měsíc)
+═══════════════════════════════════════ -->
+<section id="features">
+  <div class="section-header reveal">
+    <div class="section-label">
+      <span data-lang="cs" class="active-lang">Naše Záruky</span>
+      <span data-lang="en">Our Guarantees</span>
+      <span data-lang="de">Unsere Garantien</span>
+      <span data-lang="ru">Наши гарантии</span>
+    </div>
+    <h2 class="section-title">
+      <span data-lang="cs" class="active-lang">Proč Pho Moon</span>
+      <span data-lang="en">Why Pho Moon</span>
+      <span data-lang="de">Warum Pho Moon</span>
+      <span data-lang="ru">Почему Pho Moon</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🌕</div>
+      <h3>
+        <span data-lang="cs" class="active-lang">Autentická Chuť</span>
+        <span data-lang="en">Authentic Taste</span>
+        <span data-lang="de">Authentischer Geschmack</span>
+        <span data-lang="ru">Аутентичный Вкус</span>
+      </h3>
+      <p>
+        <span data-lang="cs" class="active-lang">Receptury předávané z generace na generaci pro ten pravý vietnamský zážitek.</span>
+        <span data-lang="en">Recipes passed down through generations for the true Vietnamese experience.</span>
+        <span data-lang="de">Rezepte, die von Generation zu Generation weitergegeben werden, für das echte vietnamesische Erlebnis.</span>
+        <span data-lang="ru">Рецепты, передаваемые из поколения в поколение, для настоящего вьетнамского опыта.</span>
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">✨</div>
+      <h3>
+        <span data-lang="cs" class="active-lang">Čerstvost na Prvním Místě</span>
+        <span data-lang="en">Freshness First</span>
+        <span data-lang="de">Frische an erster Stelle</span>
+        <span data-lang="ru">Свежесть Прежде Всего</span>
+      </h3>
+      <p>
+        <span data-lang="cs" class="active-lang">Používáme pouze ty nejčerstvější suroviny, denně dovážené a pečlivě vybírané.</span>
+        <span data-lang="en">We use only the freshest ingredients, delivered daily and carefully selected.</span>
+        <span data-lang="de">Wir verwenden nur die frischesten Zutaten, täglich geliefert und sorgfältig ausgewählt.</span>
+        <span data-lang="ru">Мы используем только самые свежие ингредиенты, доставляемые ежедневно и тщательно отобранные.</span>
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🌌</div>
+      <h3>
+        <span data-lang="cs" class="active-lang">Moderní Atmosféra</span>
+        <span data-lang="en">Modern Atmosphere</span>
+        <span data-lang="de">Moderne Atmosphäre</span>
+        <span data-lang="ru">Современная Атмосфера</span>
+      </h3>
+      <p>
+        <span data-lang="cs" class="active-lang">Prostředí inspirované kosmickou nocí, ideální pro romantické večeře i klidné posezení.</span>
+        <span data-lang="en">An environment inspired by the cosmic night, perfect for romantic dinners and quiet gatherings.</span>
+        <span data-lang="de">Eine vom kosmischen Nachthimmel inspirierte Umgebung, ideal für romantische Abendessen und ruhige Zusammenkünfte.</span>
+        <span data-lang="ru">Обстановка, вдохновленная космической ночью, идеально подходит для романтических ужинов и спокойных встреч.</span>
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🚀</div>
+      <h3>
+        <span data-lang="cs" class="active-lang">Rychlý Servis</span>
+        <span data-lang="en">Fast Service</span>
+        <span data-lang="de">Schneller Service</span>
+        <span data-lang="ru">Быстрое Обслуживание</span>
+      </h3>
+      <p>
+        <span data-lang="cs" class="active-lang">Efektivní obsluha zajišťující, že vaše jídlo dorazí teplé a včas.</span>
+        <span data-lang="en">Efficient service ensuring your food arrives hot and on time.</span>
+        <span data-lang="de">Effizienter Service, der sicherstellt, dass Ihre Speisen heiß und pünktlich ankommen.</span>
+        <span data-lang="ru">Эффективное обслуживание, гарантирующее, что ваша еда будет доставлена горячей и вовремя.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SERVICES SECTION
+═══════════════════════════════════════ -->
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-label">
+      <span data-lang="cs" class="active-lang">Jak si pochutnat</span>
+      <span data-lang="en">How to Enjoy</span>
+      <span data-lang="de">Wie kann man genießen</span>
+      <span data-lang="ru">Как насладиться</span>
+    </div>
+    <h2 class="section-title">
+      <span data-lang="cs" class="active-lang">Naše Služby</span>
+      <span data-lang="en">Our Services</span>
+      <span data-lang="de">Unsere Dienstleistungen</span>
+      <span data-lang="ru">Наши Услуги</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card" style="background-image: url('https://images.unsplash.com/photo-1603894917447-7710a7887577?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=85');">
+      <div class="service-bg"></div>
+      <div class="service-overlay"></div>
+      <div class="service-content">
+        <div class="service-tag">DINE-IN</div>
+        <h3>
+          <span data-lang="cs" class="active-lang">Posezení</span>
+          <span data-lang="en">Dine-In</span>
+          <span data-lang="de">Speisen vor Ort</span>
+          <span data-lang="ru">Обед в ресторане</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang="cs" class="active-lang">Zažijte autentickou atmosféru a vychutnejte si naše speciality přímo u nás.</span>
+          <span data-lang="en">Experience the authentic atmosphere and enjoy our specialties right here.</span>
+          <span data-lang="de">Erleben Sie die authentische Atmosphäre und genießen Sie unsere Spezialitäten direkt bei uns.</span>
+          <span data-lang="ru">Почувствуйте аутентичную атмосферу и насладитесь нашими фирменными блюдами прямо у нас.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card" style="background-image: url('https://images.unsplash.com/photo-1571407572414-f727b342760f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=85');">
+      <div class="service-bg"></div>
+      <div class="service-overlay"></div>
+      <div class="service-content">
+        <div class="service-tag">TAKEAWAY</div>
+        <h3>
+          <span data-lang="cs" class="active-lang">S sebou</span>
+          <span data-lang="en">Takeaway</span>
+          <span data-lang="de">Zum Mitnehmen</span>
+          <span data-lang="ru">Еда навынос</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang="cs" class="active-lang">Rychlé a pohodlné řešení pro vaše chutě na cestách.</span>
+          <span data-lang="en">A quick and convenient solution for your cravings on the go.</span>
+          <span data-lang="de">Eine schnelle und bequeme Lösung für Ihren Heißhunger unterwegs.</span>
+          <span data-lang="ru">Быстрое и удобное решение для ваших прихотей на ходу.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card" style="background-image: url('https://images.unsplash.com/photo-1568901320050-691073d5979c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=85');">
+       <div class="service-bg"></div>
+       <div class="service-overlay"></div>
+       <div class="service-content">
+         <div class="service-tag">DELIVERY</div>
+         <h3>
+           <span data-lang="cs" class="active-lang">Rozvoz</span>
+           <span data-lang="en">Delivery</span>
+           <span data-lang="de">Lieferung</span>
+           <span data-lang="ru">Доставка</span>
+         </h3>
+         <p class="service-desc">
+           <span data-lang="cs" class="active-lang">Vaše oblíbené pho až k vašim dveřím. Objednejte online!</span>
+           <span data-lang="en">Your favorite pho delivered right to your door. Order online!</span>
+           <span data-lang="de">Ihr Lieblings-Pho direkt an Ihre Haustür geliefert. Jetzt online bestellen!</span>
+           <span data-lang="ru">Ваше любимое фо прямо к вашей двери. Заказывайте онлайн!</span>
+         </p>
+       </div>
+    </div>
+
+    <div class="service-card" style="background-image: url('https://images.unsplash.com/photo-1583355281195-3b67644080c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=85');">
+      <div class="service-bg"></div>
+      <div class="service-overlay"></div>
+      <div class="service-content">
+        <div class="service-tag">CATERING</div>
+        <h3>
+          <span data-lang="cs" class="active-lang">Catering</span>
+          <span data-lang="en">Catering</span>
+          <span data-lang="de">Catering</span>
+          <span data-lang="ru">Кейтеринг</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang="cs" class="active-lang">Přizpůsobíme menu vaší události, od malých oslav po firemní akce.</span>
+          <span data-lang="en">We tailor the menu to your event, from small celebrations to corporate functions.</span>
+          <span data-lang="de">Wir passen das Menü an Ihre Veranstaltung an, von kleinen Feiern bis hin zu Firmenveranstaltungen.</span>
+          <span data-lang="ru">Мы адаптируем меню к вашему мероприятию, от небольших праздников до корпоративных мероприятий.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MENU / ASSORTMENT
+═══════════════════════════════════════ -->
+<section id="menu">
+  <div class="section-header reveal">
+    <div class="section-label">
+      <span data-lang="cs" class="active-lang">Ochutnejte Hvězdy</span>
+      <span data-lang="en">Taste the Stars</span>
+      <span data-lang="de">Probieren Sie die Sterne</span>
+      <span data-lang="ru">Попробуйте Звезды</span>
+    </div>
+    <h2 class="section-title">
+      <span data-lang="cs" class="active-lang">Vietnam na Talíři</span>
+      <span data-lang="en">Vietnam on a Plate</span>
+      <span data-lang="de">Vietnam auf dem Teller</span>
+      <span data-lang="ru">Вьетнам на Тарелке</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="menu-tabs">
+    <button class="tab-btn active" onclick="filterMenu('all', event)">
+      <span data-lang="cs" class="active-lang">Vše</span><span data-lang="en">All</span><span data-lang="de">Alle</span><span data-lang="ru">Всё</span>
+    </button>
+    <button class="tab-btn" onclick="filterMenu('starters', event)">
+      <span data-lang="cs" class="active-lang">Předkrmy</span><span data-lang="en">Starters</span><span data-lang="de">Vorspeisen</span><span data-lang="ru">Закуски</span>
+    </button>
+    <button class="tab-btn" onclick="filterMenu('soups', event)">
+      <span data-lang="cs" class="active-lang">Polévky</span><span data-lang="en">Soups</span><span data-lang="de">Suppen</span><span data-lang="ru">Супы</span>
+    </button>
+    <button class="tab-btn" onclick="filterMenu('main', event)">
+      <span data-lang="cs" class="active-lang">Hlavní Chody</span><span data-lang="en">Main Courses</span><span data-lang="de">Hauptgerichte</span><span data-lang="ru">Основные блюда</span>
+    </button>
+    <button class="tab-btn" onclick="filterMenu('desserts', event)">
+      <span data-lang="cs" class="active-lang">Dezerty</span><span data-lang="en">Desserts</span><span data-lang="de">Desserts</span><span data-lang="ru">Десерты</span>
+    </button>
+    <button class="tab-btn" onclick="filterMenu('drinks', event)">
+      <span data-lang="cs" class="active-lang">Nápoje</span><span data-lang="en">Drinks</span><span data-lang="de">Getränke</span><span data-lang="ru">Напитки</span>
+    </button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+
+    <!-- Starters -->
+    <div class="menu-item" data-cat="starters">
+      <span class="menu-emoji">🥢</span>
+      <h4><span data-lang="cs" class="active-lang">Jarní Závitky (2ks)</span><span data-lang="en">Spring Rolls (2pcs)</span><span data-lang="de">Frühlingsrollen (2Stk)</span><span data-lang="ru">Спринг-роллы (2 шт.)</span></h4>
+      <p><span data-lang="cs" class="active-lang">Křupavé závitky plněné zeleninou a tofu, podávané s omáčkou.</span><span data-lang="en">Crispy rolls filled with vegetables and tofu, served with sauce.</span><span data-lang="de">Knusprige Rollen gefüllt mit Gemüse und Tofu, serviert mit Sauce.</span><span data-lang="ru">Хрустящие роллы с овощами и тофу, подаются с соусом.</span></p>
+      <div class="menu-price">95 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="starters">
+      <span class="menu-emoji">🍤</span>
+      <h4><span data-lang="cs" class="active-lang">Krevety v Rýžovém Papíru</span><span data-lang="en">Shrimp Rice Paper Rolls</span><span data-lang="de">Garnelen-Reispapierrollen</span><span data-lang="ru">Креветки в рисовой бумаге</span></h4>
+      <p><span data-lang="cs" class="active-lang">Čerstvé krevety a bylinky v jemném rýžovém papíru s arašídovou omáčkou.</span><span data-lang="en">Fresh shrimp and herbs in delicate rice paper with peanut sauce.</span><span data-lang="de">Frische Garnelen und Kräuter in zartem Reispapier mit Erdnusssauce.</span><span data-lang="ru">Свежие креветки и травы в нежной рисовой бумаге с арахисовым соусом.</span></p>
+      <div class="menu-price">145 Kč</div>
+    </div>
+
+    <!-- Soups -->
+    <div class="menu-item" data-cat="soups">
+      <span class="menu-emoji">🍜</span>
+      <h4><span data-lang="cs" class="active-lang">Pho Bo (Hovězí)</span><span data-lang="en">Pho Bo (Beef)</span><span data-lang="de">Pho Bo (Rindfleisch)</span><span data-lang="ru">Фо Бо (Говядина)</span></h4>
+      <p><span data-lang="cs" class="active-lang">Tradiční vietnamská polévka s rýžovými nudlemi, hovězím masem a aromatickým vývarem.</span><span data-lang="en">Traditional Vietnamese soup with rice noodles, beef, and aromatic broth.</span><span data-lang="de">Traditionelle vietnamesische Suppe mit Reisnudeln, Rindfleisch und aromatische Brühe.</span><span data-lang="ru">Традиционный вьетнамский суп с рисовой лапшой, говядиной и ароматным бульоном.</span></p>
+      <div class="menu-price">180 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="soups">
+      <span class="menu-emoji">🌿</span>
+      <h4><span data-lang="cs" class="active-lang">Pho Chay (Veganské)</span><span data-lang="en">Pho Chay (Vegan)</span><span data-lang="de">Pho Chay (Vegan)</span><span data-lang="ru">Фо Чай (Веганское)</span></h4>
+      <p><span data-lang="cs" class="active-lang">Bohatý zeleninový vývar s rýžovými nudlemi, tofu a čerstvou zeleninou.</span><span data-lang="en">Rich vegetable broth with rice noodles, tofu, and fresh vegetables.</span><span data-lang="de">Reichhaltige Gemüsebrühe mit Reisnudeln, Tofu und frischem Gemüse.</span><span data-lang="ru">Насыщенный овощной бульон с рисовой лапшой, тофу и свежими овощами.</span></p>
+      <div class="menu-price">165 Kč</div>
+    </div>
+
+    <!-- Main Courses -->
+    <div class="menu-item" data-cat="main">
+      <span class="menu-emoji">🍚</span>
+      <h4><span data-lang="cs" class="active-lang">Bun Cha Gio</span><span data-lang="en">Bun Cha Gio</span><span data-lang="de">Bun Cha Gio</span><span data-lang="ru">Бун Ча Джо</span></h4>
+      <p><span data-lang="cs" class="active-lang">Studené rýžové nudle s jarními závitky, bylinkami, arašídy a sladko-kyselou rybí omáčkou.</span><span data-lang="en">Cold rice noodles with spring rolls, herbs, peanuts, and sweet & sour fish sauce.</span><span data-lang="de">Kalte Reisnudeln mit Frühlingsrollen, Kräutern, Erdnüssen und süß-saurer Fischsauce.</span><span data-lang="ru">Холодная рисовая лапша с спринг-роллами, зеленью, арахисом и кисло-сладким рыбным соусом.</span></p>
+      <div class="menu-price">250 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="main">
+      <span class="menu-emoji">🌶️</span>
+      <h4><span data-lang="cs" class="active-lang">Ga Xao Sa Ot (Kuřecí)</span><span data-lang="en">Ga Xao Sa Ot (Chicken)</span><span data-lang="de">Ga Xao Sa Ot (Hähnchen)</span><span data-lang="ru">Га Сао Са От (Курица)</span></h4>
+      <p><span data-lang="cs" class="active-lang">Restované kuřecí kousky s citronovou trávou a chilli, podávané s rýží.</span><span data-lang="en">Stir-fried chicken pieces with lemongrass and chili, served with rice.</span><span data-lang="de">Gebratene Hähnchenstücke mit Zitronengras und Chili, serviert mit Reis.</span><span data-lang="ru">Жареные кусочки курицы с лемонграсом и чили, подаются с рисом.</span></p>
+      <div class="menu-price">270 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="main">
+      <span class="menu-emoji">🌱</span>
+      <h4><span data-lang="cs" class="active-lang">Tofu Pad Thai</span><span data-lang="en">Tofu Pad Thai</span><span data-lang="de">Tofu Pad Thai</span><span data-lang="ru">Тофу Пад Тай</span></h4>
+      <p><span data-lang="cs" class="active-lang">Smažená rýžová nudle s tofu, vejcem, fazolovými klíčky a arašídy v tamarindové omáčce.</span><span data-lang="en">Stir-fried rice noodles with tofu, egg, bean sprouts, and peanuts in tamarind sauce.</span><span data-lang="de">Gebratene Reisnudeln mit Tofu, Ei, Sojasprossen und Erdnüssen in Tamarinden-Sauce.</span><span data-lang="ru">Обжаренная рисовая лапша с тофу, яйцом, ростками фасоли и арахисом в тамариндовом соусе.</span></p>
+      <div class="menu-price">245 Kč</div>
+    </div>
+
+    <!-- Desserts -->
+    <div class="menu-item" data-cat="desserts">
+      <span class="menu-emoji">🥭</span>
+      <h4><span data-lang="cs" class="active-lang">Mangový Salát</span><span data-lang="en">Mango Salad</span><span data-lang="de">Mangosalat</span><span data-lang="ru">Манговый салат</span></h4>
+      <p><span data-lang="cs" class="active-lang">Osvěžující salát z čerstvého manga s mátou a limetkou.</span><span data-lang="en">Refreshing salad made from fresh mango with mint and lime.</span><span data-lang="de">Erfrischender Salat aus frischer Mango mit Minze und Limette.</span><span data-lang="ru">Освежающий салат из свежего манго с мятой и лаймом.</span></p>
+      <div class="menu-price">110 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="desserts">
+      <span class="menu-emoji">🥥</span>
+      <h4><span data-lang="cs" class="active-lang">Kokosový Koláč</span><span data-lang="en">Coconut Cake</span><span data-lang="de">Kokoskuchen</span><span data-lang="ru">Кокосовый пирог</span></h4>
+      <p><span data-lang="cs" class="active-lang">Jemný vláčný koláč s kokosovou příchutí.</span><span data-lang="en">Delicate, moist cake with coconut flavor.</span><span data-lang="de">Feiner, saftiger Kuchen mit Kokosgeschmack.</span><span data-lang="ru">Нежный, влажный пирог с кокосовым вкусом.</span></p>
+      <div class="menu-price">105 Kč</div>
+    </div>
+
+    <!-- Drinks -->
+    <div class="menu-item" data-cat="drinks">
+      <span class="menu-emoji">🍵</span>
+      <h4><span data-lang="cs" class="active-lang">Vietnamská Ledová Káva</span><span data-lang="en">Vietnamese Iced Coffee</span><span data-lang="de">Vietnamesischer Eiskaffee</span><span data-lang="ru">Вьетнамский Кофе со Льдом</span></h4>
+      <p><span data-lang="cs" class="active-lang">Silná filtrovaná káva s kondenzovaným mlékem a ledem.</span><span data-lang="en">Strong brewed coffee with condensed milk and ice.</span><span data-lang="de">Starker gebrühter Kaffee mit Kondensmilch und Eis.</span><span data-lang="ru">Крепкий заварной кофе со сгущенным молоком и льдом.</span></p>
+      <div class="menu-price">85 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="drinks">
+      <span class="menu-emoji">🍹</span>
+      <h4><span data-lang="cs" class="active-lang">Limetková Limonáda</span><span data-lang="en">Limeade</span><span data-lang="de">Limettenlimonade</span><span data-lang="ru">Лаймовый Лимонад</span></h4>
+      <p><span data-lang="cs" class="active-lang">Osvěžující domácí limonáda z čerstvých limetek.</span><span data-lang="en">Refreshing homemade limeade from fresh limes.</span><span data-lang="de">Erfrischende hausgemachte Limonade aus frischen Limetten.</span><span data-lang="ru">Освежающий домашний лимонад из свежих лаймов.</span></p>
+      <div class="menu-price">75 Kč</div>
+    </div>
+    <div class="menu-item" data-cat="drinks">
+      <span class="menu-emoji">🫖</span>
+      <h4><span data-lang="cs" class="active-lang">Jasmínový Čaj</span><span data-lang="en">Jasmine Tea</span><span data-lang="de">Jasmintee</span><span data-lang="ru">Жасминовый Чай</span></h4>
+      <p><span data-lang="cs" class="active-lang">Aromatický zelený čaj s květy jasmínu.</span><span data-lang="en">Aromatic green tea with jasmine blossoms.</span><span data-lang="de">Aromatischer grüner Tee mit Jasminblüten.</span><span data-lang="ru">Ароматный зеленый чай с цветами жасмина.</span></p>
+      <div class="menu-price">60 Kč</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     INFO STRIP / OPERATING HOURS
+═══════════════════════════════════════ -->
+<section id="info-strip">
+  <div class="info-strip-inner reveal">
+    <div class="info-item">
+      <span class="icon">⏰</span>
+      <h4><span data-lang="cs" class="active-lang">Otevírací Doba</span><span data-lang="en">Opening Hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Часы работы</span></h4>
+      <p>
+        <span data-lang="cs" class="active-lang">Pondělí–Pátek: 11:00 – 22:00<br>Sobota: 12:00 – 22:30<br>Neděle: 12:00 – 21:30</span>
+        <span data-lang="en">Monday–Friday: 11:00 AM – 10:00 PM<br>Saturday: 12:00 PM – 10:30 PM<br>Sunday: 12:00 PM – 9:30 PM</span>
+        <span data-lang="de">Montag–Freitag: 11:00 – 22:00<br>Samstag: 12:00 – 22:30<br>Sonntag: 12:00 – 21:30</span>
+        <span data-lang="ru">Понедельник–Пятница: 11:00 – 22:00<br>Суббота: 12:00 – 22:30<br>Воскресенье: 12:00 – 21:30</span>
+      </p>
+    </div>
+    <div class="info-item">
+      <span class="icon">📍</span>
+      <h4><span data-lang="cs" class="active-lang">Adresa</span><span data-lang="en">Address</span><span data-lang="de">Adresse</span><span data-lang="ru">Адрес</span></h4>
+      <p>
+        <span data-lang="cs" class="active-lang">Argentinská 14<br>170 00 Praha 7 - Holešovice</span>
+        <span data-lang="en">Argentinská 14<br>170 00 Prague 7 - Holešovice</span>
+        <span data-lang="de">Argentinská 14<br>170 00 Prag 7 - Holešovice</span>
+        <span data-lang="ru">Argentinská 14<br>170 00 Прага 7 - Голешовице</span>
+      </p>
+    </div>
+    <div class="info-item">
+      <span class="icon">📞</span>
+      <h4><span data-lang="cs" class="active-lang">Kontakt & Rezervace</span><span data-lang="en">Contact & Reservations</span><span data-lang="de">Kontakt & Reservierungen</span><span data-lang="ru">Контакты & Бронирование</span></h4>
+      <p>
+        <span data-lang="cs" class="active-lang">+420 777 123 456<br>rezervace@phymoon.cz</span>
+        <span data-lang="en">+420 777 123 456<br>reservations@phymoon.cz</span>
+        <span data-lang="de">+420 777 123 456<br>reservierungen@phymoon.cz</span>
+        <span data-lang="ru">+420 777 123 456<br>bronirovanie@phymoon.cz</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MAP SECTION
+═══════════════════════════════════════ -->
+<section id="location">
+  <div class="section-header reveal">
+    <div class="section-label">
+      <span data-lang="cs" class="active-lang">Najdete Nás Zde</span>
+      <span data-lang="en">Find Us Here</span>
+      <span data-lang="de">Finden Sie Uns Hier</span>
+      <span data-lang="ru">Найдите нас здесь</span>
+    </div>
+    <h2 class="section-title">
+      <span data-lang="cs" class="active-lang">Naše Poloha</span>
+      <span data-lang="en">Our Location</span>
+      <span data-lang="de">Unser Standort</span>
+      <span data-lang="ru">Наше Местоположение</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="map-container reveal">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2558.836197995571!2d14.409446600000001!3d50.062639500000005!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95f234421985%3A0xdbd8eda0af302d51!2sPho%20Moon%20restaurant!5e0!3m2!1scs!2scz!4v1701209748067!5m2!1scs!2scz"
+      style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      title="Pho Moon Restaurant location">
+    </iframe>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">PHO MOON</a>
+        <p>
+          <span data-lang="cs" class="active-lang">Autentické vietnamské speciality v srdci Prahy 7. Navštivte nás a ochutnejte hvězdy.</span>
+          <span data-lang="en">Authentic Vietnamese specialties in the heart of Prague 7. Visit us and taste the stars.</span>
+          <span data-lang="de">Authentische vietnamesische Spezialitäten im Herzen von Prag 7. Besuchen Sie uns und schmecken Sie die Sterne.</span>
+          <span data-lang="ru">Аутентичные вьетнамские блюда в сердце Праги 7. Посетите нас и попробуйте звезды.</span>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4><span data-lang="cs" class="active-lang">Navigace</span><span data-lang="en">Navigation</span><span data-lang="de">Navigation</span><span data-lang="ru">Навигация</span></h4>
+        <ul>
+          <li><a href="#features"><span data-lang="cs" class="active-lang">Proč my</span><span data-lang="en">Why Us</span><span data-lang="de">Warum wir</span><span data-lang="ru">Почему мы</span></a></li>
+          <li><a href="#services"><span data-lang="cs" class="active-lang">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a></li>
+          <li><a href="#menu"><span data-lang="cs" class="active-lang">Menu</span><span data-lang="en">Menu</span><span data-lang="de">Menü</span><span data-lang="ru">Меню</span></a></li>
+          <li><a href="#location"><span data-lang="cs" class="active-lang">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4><span data-lang="cs" class="active-lang">Informace</span><span data-lang="en">Information</span><span data-lang="de">Informationen</span><span data-lang="ru">Информация</span></h4>
+        <ul>
+          <li>Argentinská 14</li>
+          <li>170 00 Praha 7 - Holešovice</li>
+          <li>Po-Pá: 11:00–22:00, So: 12:00–22:30</li>
+          <li>Ne: 12:00–21:30</li>
+          <li><a href="tel:+420777123456">+420 777 123 456</a></li>
+          <li><a href="mailto:rezervace@phymoon.cz">rezervace@phymoon.cz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-text">
+        <p>© 2024 Pho Moon Restaurant.<span data-lang="cs" class="active-lang inline-lang"> Všechna práva vyhrazena.</span><span data-lang="en" class="inline-lang"> All rights reserved.</span><span data-lang="de" class="inline-lang"> Alle Rechte vorbehalten.</span><span data-lang="ru" class="inline-lang"> Все права защищены.</span> | Navrženo s vášní a kosmickou inspirací.</p>
+      </div>
+      <div class="social-icons">
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Tripadvisor"><i class="fab fa-tripadvisor"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Font Awesome for icons (ensure this is loaded if needed) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<!-- ═══════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════ -->
+<script>
+/* ─── LOADER ANIMATION MANAGEMENT ─── */
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  if (loader) {
+    // Duration should match the CSS animation duration for fillProgress and drawLogo
+    const loaderDuration = 3500; // milliseconds (adjust if CSS timings change)
+    setTimeout(() => {
+      loader.classList.add('hidden');
+      loader.addEventListener('transitionend', () => {
+        document.body.style.overflowY = ''; // Restore scroll
+        document.body.classList.add('loaded'); // Show body content
+        populateMobileMenu(); // Initialize mobile menu links AFTER body is visible
+      });
+    }, loaderDuration);
+  } else {
+    document.body.style.overflowY = ''; // Restore scroll if no loader
+    document.body.classList.add('loaded');
+    populateMobileMenu();
+  }
+});
+document.body.style.overflowY = 'hidden'; // Prevent scrolling during load
+
+/* ─── BACKGROUND PARTICLES & EFFECTS ─── */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+let animationFrameId;
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  initParticles();
+  cancelAnimationFrame(animationFrameId);
+  animateParticles();
+});
+resizeCanvas();
+
+function initParticles() { // Initialize particles with cosmic theme
+  particles = [];
+  const particleCount = Math.max(80, Math.floor(W * H / 10000)); // More particles for cosmic feel
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.4, // Smaller particles
+      vx: (Math.random() - 0.5) * 0.15, // Slow, subtle movement
+      vy: (Math.random() - 0.5) * 0.15,
+      a: Math.random() * 0.2 + 0.05, // Faint transparency
+      color: ['#4FC3F7', '#7E57C2', '#FFD54F'][Math.floor(Math.random() * 3)] // Blue, Purple, Gold
+    });
+  }
+}
+initParticles();
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  const maxDist = Math.min(W, H) * 0.15; // Connectivity distance
+
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `${p.color.replace(')', ', ' + p.a + ')')}`; // Apply color and alpha
+    ctx.fill();
+  });
+
+  // Draw lines connecting nearby particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < maxDist) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        const alpha = 0.06 * (1 - dist / maxDist); // Alpha scales with distance
+        // Use a blended color for lines
+        ctx.strokeStyle = `rgba(255, 213, 79, ${alpha})`;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+    }
+  }
+  animationFrameId = requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+
+/* ─── CURSOR GLOW EFFECT ─── */
+const cursorGlow = document.getElementById('cursorGlow');
+let cursorVisible = false;
+
+document.addEventListener('mousemove', e => {
+  if (!cursorVisible) {
+    cursorGlow.classList.add('visible');
+    cursorVisible = true;
+  }
+  requestAnimationFrame(() => {
+    cursorGlow.style.left = e.clientX + 'px';
+    cursorGlow.style.top = e.clientY + 'px';
+  });
+});
+
+document.addEventListener('mouseleave', () => {
+  cursorGlow.classList.remove('visible');
+  cursorVisible = false;
+});
+document.addEventListener('mouseenter', () => {
+  cursorGlow.classList.add('visible');
+  cursorVisible = true;
+});
+
+
+/* ─── NAVBAR STICKY & SCROLL EFFECT ─── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 65); // Adjusted scroll point
+});
+
+/* ─── MOBILE MENU TOGGLE & POPULATION ─── */
+const mobileMenu = document.getElementById('mobileMenu');
+const burgerIcon = document.getElementById('burger');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+function toggleMobile() {
+  mobileMenu.classList.toggle('open');
+  burgerIcon.classList.toggle('open');
+  document.body.style.overflowY = mobileMenu.classList.contains('open') ? 'hidden' : '';
+}
+
+function closeMobile() {
+  mobileMenu.classList.remove('open');
+  burgerIcon.classList.remove('open');
+  document.body.style.overflowY = '';
+}
+
+function populateMobileMenu() {
+    mobileMenu.innerHTML = ''; // Clear previous links
+    let linkIndex = 0;
+    navLinks.forEach(link => {
+        const clone = link.cloneNode(true);
+        clone.onclick = () => {
+            closeMobile();
+            const targetId = clone.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if(targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.location.href = targetId;
+            }
+        };
+        clone.style.animationDelay = `${linkIndex * 0.1}s`;
+        clone.style.setProperty('--i', linkIndex);
+        mobileMenu.appendChild(clone);
+        linkIndex++;
+    });
+
+    const langSwitcherClone = document.querySelector('.lang-switcher').cloneNode(true);
+    langSwitcherClone.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.onclick = () => {
+            const lang = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+            setLang(lang);
+            closeMobile();
+        };
+    });
+    mobileMenu.appendChild(langSwitcherClone);
+}
+
+
+/* ─── LANGUAGE SWITCHER LOGIC ─── */
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('active-lang', el.dataset.lang === lang);
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+
+  if (mobileMenu.classList.contains('open')) {
+      populateMobileMenu();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const browserLang = navigator.language.slice(0, 2).toLowerCase();
+    let initialLang = 'cs';
+
+    const supportedLangs = ['cs', 'en', 'de', 'ru'];
+    if (supportedLangs.includes(browserLang)) {
+        initialLang = browserLang;
+    }
+
+    setLang(initialLang);
+});
+
+
+/* ─── SCROLL REVEAL ANIMATION ─── */
+const revealObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => {
+  revealObserver.observe(el);
+});
+
+/* ─── CARD ANIMATIONS (Staggered Reveal) ─── */
+const cardObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach((entry, index) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, index * 150); // Adjust delay for cascade effect
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .service-card, .menu-item').forEach(card => {
+  cardObserver.observe(card);
+});
+
+/* ─── MENU FILTER LOGIC ─── */
+function filterMenu(category, event) {
+  const menuGrid = document.getElementById('menuGrid');
+  menuGrid.style.opacity = '0';
+
+  setTimeout(() => {
+    document.querySelectorAll('.menu-item').forEach(item => {
+      const itemCategory = item.dataset.cat;
+      const showItem = category === 'all' || itemCategory === category;
+      item.style.display = showItem ? '' : 'none';
+    });
+    menuGrid.style.opacity = '1';
+  }, 300); // Match fade duration
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  if (event && event.target) {
+      event.target.classList.add('active');
+  }
+}
+
+/* ─── SMOOTH SCROLLING FOR ANCHOR LINKS ─── */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        const href = anchor.getAttribute('href');
+        if (href && href !== '#') {
+            const target = document.querySelector(href);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+        if (mobileMenu.classList.contains('open')) {
+            closeMobile();
+        }
+    });
+});
+
+</script>
+</body>
+</html>
